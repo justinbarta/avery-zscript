@@ -1,0 +1,53 @@
+#include "std.zh"
+
+global script AddRoll {
+    void run() {
+        ClearTrace();
+
+        while(true) {
+            if (Input->Press[CB_B])
+                Roll();
+
+            Waitframe();
+        }
+    }
+}
+
+static void ToggleHeroDisabled(bool disabled) {
+    Input->DisableButton[CB_UP] = disabled;
+    Input->DisableButton[CB_DOWN] = disabled;
+    Input->DisableButton[CB_LEFT] = disabled;
+    Input->DisableButton[CB_RIGHT] = disabled;
+    Input->DisableButton[CB_A] = disabled;
+    Input->DisableButton[CB_B] = disabled;
+}
+
+static void Roll() {
+    int i = 0;
+    int firstRollTile = 36801;
+    int rollLength = 3;
+
+    Link->Invisible = true;
+    ToggleHeroDisabled(true);
+
+    for (i = 1; i <= 32; i++) {
+        Screen->DrawTile(6, Link->X, Link->Y, firstRollTile + i % 8, 1, 1, 6);
+
+        // void DrawTile(int layer, int x, int y, int tile, int block_w, int block_h, int cset,
+        // int xscale = -1, int yscale = -1, int rx = 0, int ry = 0, int rot_degrees = 0, int flip = 0,
+        // bool transparency = true, int opacity = OP_OPAQUE)
+
+        switch(Link->Dir) {
+            case DIR_UP:    Hero->MoveXY(0, rollLength * -1); break;
+            case DIR_DOWN:  Hero->MoveXY(0, rollLength); break;
+            case DIR_LEFT:  Hero->MoveXY(rollLength * -1, 0); break;
+            case DIR_RIGHT: Hero->MoveXY(rollLength, 0); break;
+            default: break;
+        }
+
+        Waitframe();
+    }
+
+    ToggleHeroDisabled(false);
+    Link->Invisible = false;
+}
